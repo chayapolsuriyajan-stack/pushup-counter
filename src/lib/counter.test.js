@@ -1,5 +1,16 @@
 import { describe, it, expect } from "vitest";
-import { SignalCalibrator, RepCounter, CONFIG, NORMALIZED_CONFIG, shoulderToWristVertical, noseVerticalPosition, shoulderToHipVertical } from "./counter.js";
+import {
+  SignalCalibrator,
+  RepCounter,
+  CONFIG,
+  NORMALIZED_CONFIG,
+  SIGNAL_NAMES,
+  SIGNAL_DEFS,
+  shoulderToWristVertical,
+  noseVerticalPosition,
+  shoulderToHipVertical,
+  torsoAngle,
+} from "./counter.js";
 
 // Triangle wave helper: 0..1..0 over `period` frames.
 function triangle(frame, period) {
@@ -114,6 +125,31 @@ describe("SignalCalibrator", () => {
     }
     expect(cal.locked).toBe(true);
   });
+
+  it("with 2 args, defaults signalNames/signalDefs to the push-up SIGNAL_NAMES/SIGNAL_DEFS", () => {
+    const cal = new SignalCalibrator(CONFIG);
+    expect(cal.signalNames).toBe(SIGNAL_NAMES);
+    expect(cal.signalDefs).toBe(SIGNAL_DEFS);
+  });
+
+  it("with a custom signalNames/signalDefs set, locks only onto one of the custom signals", () => {
+    const customNames = ["torsoAngle", "headLevel"];
+    const customDefs = {
+      torsoAngle: { invert: false, minSwing: 20, maxJump: 35 },
+      headLevel: { invert: true, minSwing: 0.02, maxJump: 0.15 },
+    };
+    const cal = new SignalCalibrator(CONFIG, null, customNames, customDefs);
+    let t = 0;
+    for (let frame = 0; frame < 200; frame++) {
+      t += 33;
+      // torsoAngle swings well past its 20deg minSwing; headLevel stays flat.
+      cal.update({ torsoAngle: 10 + triangle(frame, 60) * 50, headLevel: 0.5 }, t);
+    }
+    expect(cal.locked).toBe(true);
+    expect(cal.signal).toBe("torsoAngle");
+    // Push-up-only signal names were never part of this calibrator's tracks.
+    expect(cal._tracks.has("angle")).toBe(false);
+  });
 });
 
 describe("RepCounter + SignalCalibrator, full pipeline", () => {
@@ -215,5 +251,50 @@ describe("shoulderToHipVertical", () => {
     landmarks[23] = { x: 0.42, y: 0.7, visibility: 0.1 }; // occluded hip
     landmarks[24] = { x: 0.58, y: 0.72, visibility: 0.9 };
     expect(shoulderToHipVertical(landmarks, 0.6)).toBeNull();
+  });
+});
+
+describe("torsoAngle", () => {
+  it("returns the hip->shoulder angle for the more-visible side", () => {
+    const landmarks = [];
+    landmarks[11] = { x: 0.4, y: 0.4, visibility: 0.9 }; // left shoulder
+    landmarks[23] = { x: 0.4, y: 0.8, visibility: 0.9 }; // left hip
+    landmarks[12] = { x: 0.6, y: 0.4, visibility: 0.1 }; // right shoulder (occluded)
+    landmarks[24] = { x: 0.6, y: 0.8, visibility: 0.1 }; // right hip (occluded)
+    // dx = 0, dy = -0.4 -> shoulder directly above hip -> 90deg (fully upright)
+    expect(torsoAngle(landmarks, 0.6)).toBeCloseTo(90, 5);
+  });
+
+  it("returns a near-0deg angle when shoulder and hip share nearly the same image-Y (lying flat)", () => {
+    const landmarks = [];
+    landmarks[11] = { x: 0.7, y: 0.68, visibility: 0.9 };
+    landmarks[23] = { x: 0.4, y: 0.7, visibility: 0.9 };
+    landmarks[12] = { x: 0.6, y: 0.3, visibility: 0.1 };
+    landmarks[24] = { x: 0.6, y: 0.8, visibility: 0.1 };
+    expect(torsoAngle(landmarks, 0.6)).toBeLessThan(10);
+  });
+
+  it("returns a mid-range angle for a partially-upright torso", () => {
+    const landmarks = [];
+    landmarks[11] = { x: 0.7, y: 0.3, visibility: 0.9 };
+    landmarks[23] = { x: 0.4, y: 0.7, visibility: 0.9 };
+    landmarks[12] = { x: 0.6, y: 0.3, visibility: 0.1 };
+    landmarks[24] = { x: 0.6, y: 0.8, visibility: 0.1 };
+    const angle = torsoAngle(landmarks, 0.6);
+    expect(angle).toBeGreaterThan(45);
+    expect(angle).toBeLessThan(70);
+  });
+
+  it("returns null when neither side is visible enough", () => {
+    const landmarks = [];
+    landmarks[11] = { x: 0.4, y: 0.4, visibility: 0.2 };
+    landmarks[23] = { x: 0.4, y: 0.8, visibility: 0.2 };
+    landmarks[12] = { x: 0.6, y: 0.4, visibility: 0.1 };
+    landmarks[24] = { x: 0.6, y: 0.8, visibility: 0.1 };
+    expect(torsoAngle(landmarks, 0.6)).toBeNull();
+  });
+
+  it("returns null when landmarks are missing", () => {
+    expect(torsoAngle([], 0.6)).toBeNull();
   });
 });

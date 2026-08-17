@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useStore } from "../store/useStore.js";
-import { currentStreak, bestSet, todayTotal, heatmapData, dailySeries } from "../lib/store.js";
-import { getExercise } from "../lib/exercises.js";
+import { currentStreak, todayTotal, heatmapData, dailySeries } from "../lib/store.js";
 import Card from "../components/ui/Card.jsx";
 import MetricTile from "../components/ui/MetricTile.jsx";
 import Button from "../components/ui/Button.jsx";
@@ -14,7 +13,6 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { store } = useStore();
   const streak = currentStreak(store);
-  const best = bestSet(store);
   const today = todayTotal(store);
   const hasAnyHistory = store.sets.length > 0 || store.legacyDays.length > 0;
 
@@ -22,14 +20,13 @@ export default function HomePage() {
     <div>
       <h1 className={s.title}>Push-up Counter</h1>
 
-      <Button variant="primary" full large onClick={() => navigate(getExercise("pushup").route)}>
-        Start push-ups
+      <Button variant="primary" full large onClick={() => navigate("/workout")}>
+        Start workout
       </Button>
 
       <div className={s.grid} style={{ marginTop: "var(--space-3)" }}>
         <div className={s.statsRow}>
           <MetricTile value={today} label="Today" />
-          <MetricTile value={best?.reps ?? 0} label="Best set" />
           <MetricTile value={streak} label="Day streak" />
         </div>
 

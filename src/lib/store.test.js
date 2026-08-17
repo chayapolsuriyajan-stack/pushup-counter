@@ -86,6 +86,35 @@ describe("dayTotals / currentStreak / bestSet", () => {
     expect(bestSet(storeWith({ legacyDays: [{ date: "2026-07-01", reps: 500 }] }))).toBeNull();
   });
 
+  it("bestSet with an exercise arg filters to that exercise, ignoring bigger sets from the other exercise", () => {
+    const store = storeWith({
+      sets: [
+        { id: "a", exercise: "pushup", reps: 30, date: "2026-08-01", startedAt: 1, endedAt: 2, durationMs: 1, mode: "free", targetMs: null },
+        { id: "b", exercise: "situp", reps: 15, date: "2026-08-01", startedAt: 3, endedAt: 4, durationMs: 1, mode: "free", targetMs: null },
+        { id: "c", exercise: "situp", reps: 25, date: "2026-08-02", startedAt: 5, endedAt: 6, durationMs: 1, mode: "free", targetMs: null },
+      ],
+    });
+    expect(bestSet(store, "pushup")).toEqual(expect.objectContaining({ reps: 30 }));
+    expect(bestSet(store, "situp")).toEqual(expect.objectContaining({ reps: 25 }));
+  });
+
+  it("bestSet with no exercise arg still returns the combined max across exercises", () => {
+    const store = storeWith({
+      sets: [
+        { id: "a", exercise: "pushup", reps: 30, date: "2026-08-01", startedAt: 1, endedAt: 2, durationMs: 1, mode: "free", targetMs: null },
+        { id: "b", exercise: "situp", reps: 45, date: "2026-08-01", startedAt: 3, endedAt: 4, durationMs: 1, mode: "free", targetMs: null },
+      ],
+    });
+    expect(bestSet(store)).toEqual(expect.objectContaining({ reps: 45 }));
+  });
+
+  it("bestSet returns null when the filtered exercise has no sets", () => {
+    const store = storeWith({
+      sets: [{ id: "a", exercise: "pushup", reps: 30, date: "2026-08-01", startedAt: 1, endedAt: 2, durationMs: 1, mode: "free", targetMs: null }],
+    });
+    expect(bestSet(store, "situp")).toBeNull();
+  });
+
   it("currentStreak over a legacy-only store matches the v1 semantics for the same dates", () => {
     // 3 consecutive days ending today, legacy-only (simulating a pre-migration user).
     const today = new Date();

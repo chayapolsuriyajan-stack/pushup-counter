@@ -32,7 +32,7 @@ export default function PushupSessionPage() {
   // under StrictMode's intentional double-render, double-recording the set.
   useEffect(() => {
     if (!session.summary) return;
-    const priorBest = bestSet(store);
+    const priorBest = bestSet(store, "pushup");
     recordSet({
       exercise: "pushup",
       reps: session.summary.reps,

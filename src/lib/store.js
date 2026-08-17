@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS = {
   countdownSec: 60,
   vibration: true,
   signalSource: "auto",
+  situpSignalSource: "auto",
 };
 
 function emptyStore() {
@@ -116,9 +117,16 @@ export function currentStreak(store) {
   return streak;
 }
 
-/** Best single set, ignoring legacy day-totals entirely — the honest number. */
-export function bestSet(store) {
-  return store.sets.reduce((best, s) => (best == null || s.reps > best.reps ? s : best), null);
+/**
+ * Best single set, ignoring legacy day-totals entirely — the honest number.
+ * Pass `exercise` to filter to one exercise; omit it for the combined best
+ * across every exercise.
+ */
+export function bestSet(store, exercise) {
+  return store.sets.reduce(
+    (best, s) => (exercise != null && s.exercise !== exercise ? best : best == null || s.reps > best.reps ? s : best),
+    null,
+  );
 }
 
 /** Best single day, including legacy rows — the old semantics, for comparison. */

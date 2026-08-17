@@ -4,6 +4,7 @@ import AppShell from "./components/layout/AppShell.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import WorkoutPage from "./pages/WorkoutPage.jsx";
 import PushupSessionPage from "./pages/PushupSessionPage.jsx";
+import SitupSessionPage from "./pages/SitupSessionPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 
@@ -16,6 +17,7 @@ export default function App() {
               nav to accidentally tap mid-set, and leaving this route
               unmounts the page, which is what drives camera teardown. */}
           <Route path="/workout/pushup" element={<PushupSessionPage />} />
+          <Route path="/workout/situp" element={<SitupSessionPage />} />
 
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />

@@ -6,6 +6,8 @@ const SIGNAL_LABELS = {
   shoulderWrist: "shoulder-to-wrist",
   noseY: "nose position",
   shoulderHip: "shoulder-to-hip",
+  torsoAngle: "torso angle",
+  headLevel: "head position",
 };
 
 export default function CalibrationBar({ trackRef, dotRef, zoneStyle, calibrationSignal }) {

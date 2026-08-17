@@ -22,6 +22,13 @@ export const CONFIG = {
   maxJumpShoulderWristFrac: 0.2,   // reject a single-frame shoulder-wrist sample that jumps more than this
   maxJumpNoseYFrac: 0.15,          // reject a single-frame nose-Y sample that jumps more than this
   maxJumpShoulderHipFrac: 0.15,    // reject a single-frame shoulder-hip sample that jumps more than this
+
+  // Sit-up signal tuning — unverified estimates, needs real on-device
+  // tuning, same as the push-up constants above were before real footage.
+  minSwingHeadLevelFrac: 0.02,  // same underlying signal as noseY — reuse its value
+  maxJumpHeadLevelFrac: 0.15,
+  minSwingTorsoAngleDeg: 20,    // smaller expected range of motion than the elbow's 40
+  maxJumpTorsoAngleDeg: 35,
 };
 
 // Thresholds for the post-calibration phase, once a signal has been
@@ -207,6 +214,44 @@ export function shoulderToHipVertical(landmarks, minVisibility) {
   return Math.abs(shoulderMidY - hipMidY);
 }
 
+/**
+ * Sit-up signal: angle (degrees) of the hip->shoulder line relative to
+ * horizontal, for the more-visible body side (camera is side-on, so one
+ * side is occluded — same visibility-based side selection as
+ * `pickVisibleArm`/`shoulderToWristVertical`). Lying flat, shoulder and hip
+ * sit at nearly the same image-Y, so the line is near-horizontal (angle near
+ * 0). Sitting up, the shoulder rises relative to the hip and the angle opens
+ * toward vertical. `Math.abs(dx)` folds a left- or right-leaning torso onto
+ * the same positive range regardless of which side won visibility.
+ * Assumed polarity: larger angle = more upright = "up" (mirrors the
+ * push-up `angle` signal's convention). Unverified without real footage —
+ * see SIGNAL_DEFS below.
+ */
+export function torsoAngle(landmarks, minVisibility) {
+  const sides = [
+    { hip: 23, shoulder: 11 }, // left
+    { hip: 24, shoulder: 12 }, // right
+  ];
+  let best = null;
+  let bestVis = -1;
+  for (const side of sides) {
+    const hipVis = landmarks[side.hip]?.visibility ?? 0;
+    const shoulderVis = landmarks[side.shoulder]?.visibility ?? 0;
+    const vis = Math.min(hipVis, shoulderVis);
+    if (vis > bestVis) {
+      bestVis = vis;
+      best = side;
+    }
+  }
+  if (!best || bestVis < minVisibility) return null;
+  const hip = landmarks[best.hip];
+  const shoulder = landmarks[best.shoulder];
+  if (!hip || !shoulder) return null;
+  const dx = shoulder.x - hip.x;
+  const dy = shoulder.y - hip.y; // negative when shoulder is above hip in image
+  return (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI;
+}
+
 // Order matters for auto-race tie-breaking: when two signals tie exactly on
 // observed swing, the first one in this list wins (mirrors the original
 // hardcoded "angle wins ties" behavior).
@@ -228,6 +273,18 @@ export const SIGNAL_DEFS = {
   },
 };
 
+// Sit-up signal set — kept separate from SIGNAL_NAMES/SIGNAL_DEFS above
+// rather than merged into them, since push-up and sit-up sessions each
+// construct their own SignalCalibrator with only their own candidates.
+// torsoAngle listed first: it's the closer analog to push-ups' primary
+// `angle` signal, so it wins exact swing ties.
+export const SITUP_SIGNAL_NAMES = ["torsoAngle", "headLevel"];
+
+export const SITUP_SIGNAL_DEFS = {
+  torsoAngle: { invert: false, minSwing: CONFIG.minSwingTorsoAngleDeg, maxJump: CONFIG.maxJumpTorsoAngleDeg },
+  headLevel: { invert: true, minSwing: CONFIG.minSwingHeadLevelFrac, maxJump: CONFIG.maxJumpHeadLevelFrac },
+};
+
 /**
  * Watches every candidate signal it's given and either (a) races them all
  * and locks onto whichever shows a real range of motion first — the
@@ -241,37 +298,39 @@ export const SIGNAL_DEFS = {
  * quantities mid-set.
  */
 export class SignalCalibrator {
-  constructor(config = CONFIG, forcedSignal = null) {
+  constructor(config = CONFIG, forcedSignal = null, signalNames = SIGNAL_NAMES, signalDefs = SIGNAL_DEFS) {
     this.config = config;
     this.forcedSignal = forcedSignal;
+    this.signalNames = signalNames;
+    this.signalDefs = signalDefs;
     this.locked = false;
     this.signal = null;
     this.startedAt = null;
-    this._tracks = new Map(SIGNAL_NAMES.map((name) => [name, this._freshTrack()]));
+    this._tracks = new Map(this.signalNames.map((name) => [name, this._freshTrack()]));
   }
 
   _freshTrack() {
     return { ema: null, min: null, max: null };
   }
 
-  /** signals: { angle?, width?, shoulderWrist?, noseY?, shoulderHip? } — any subset, null/absent = not observed this frame. */
+  /** signals: subset of this.signalNames, keyed by name — null/absent = not observed this frame. */
   update(signals, now) {
-    const anyValue = SIGNAL_NAMES.some((name) => signals[name] != null);
+    const anyValue = this.signalNames.some((name) => signals[name] != null);
     if (this.startedAt == null && anyValue) this.startedAt = now;
 
     if (this.locked) {
       const raw = signals[this.signal];
       if (raw != null) {
-        this._observe(this._tracks.get(this.signal), raw, SIGNAL_DEFS[this.signal].maxJump);
+        this._observe(this._tracks.get(this.signal), raw, this.signalDefs[this.signal].maxJump);
       }
       return;
     }
 
-    const namesToObserve = this.forcedSignal ? [this.forcedSignal] : SIGNAL_NAMES;
+    const namesToObserve = this.forcedSignal ? [this.forcedSignal] : this.signalNames;
     for (const name of namesToObserve) {
       const raw = signals[name];
       if (raw != null) {
-        this._observe(this._tracks.get(name), raw, SIGNAL_DEFS[name].maxJump);
+        this._observe(this._tracks.get(name), raw, this.signalDefs[name].maxJump);
       }
     }
     this._maybeLockIn(now);
@@ -299,7 +358,7 @@ export class SignalCalibrator {
 
     if (this.forcedSignal) {
       const track = this._tracks.get(this.forcedSignal);
-      if (this._swing(track) >= SIGNAL_DEFS[this.forcedSignal].minSwing) {
+      if (this._swing(track) >= this.signalDefs[this.forcedSignal].minSwing) {
         this._lockIn(this.forcedSignal, track);
       }
       return;
@@ -307,10 +366,10 @@ export class SignalCalibrator {
 
     let winner = null;
     let winnerSwing = -1;
-    for (const name of SIGNAL_NAMES) {
+    for (const name of this.signalNames) {
       const track = this._tracks.get(name);
       const swing = this._swing(track);
-      if (swing >= SIGNAL_DEFS[name].minSwing && swing > winnerSwing) {
+      if (swing >= this.signalDefs[name].minSwing && swing > winnerSwing) {
         winner = name;
         winnerSwing = swing;
       }
@@ -333,6 +392,6 @@ export class SignalCalibrator {
     const raw = signals[this.signal];
     if (raw == null || track.min == null || track.max == null || track.max === track.min) return null;
     const frac = Math.min(1, Math.max(0, (raw - track.min) / (track.max - track.min)));
-    return SIGNAL_DEFS[this.signal].invert ? 1 - frac : frac;
+    return this.signalDefs[this.signal].invert ? 1 - frac : frac;
   }
 }

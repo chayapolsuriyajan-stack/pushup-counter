@@ -17,6 +17,12 @@ const SIGNAL_OPTIONS = [
   { value: "shoulderHip", label: "Shoulder-to-hip", description: "Vertical torso distance (form diagnostic, not really a rep signal)" },
 ];
 
+const SITUP_SIGNAL_OPTIONS = [
+  { value: "auto", label: "Auto", description: "Watches both signals, picks whichever tracks best" },
+  { value: "torsoAngle", label: "Torso angle", description: "Angle of your torso relative to the floor" },
+  { value: "headLevel", label: "Head position", description: "Vertical position of your head in frame" },
+];
+
 export default function SettingsPage() {
   const { store, updateSettings, clearAll } = useStore();
   const { settings } = store;
@@ -69,7 +75,7 @@ export default function SettingsPage() {
       </div>
 
       <div className={s.section}>
-        <div className={s.sectionTitle}>Signal source</div>
+        <div className={s.sectionTitle}>Push-up signal source</div>
         <div className={s.signalList}>
           {SIGNAL_OPTIONS.map((opt) => (
             <button
@@ -82,6 +88,26 @@ export default function SettingsPage() {
                 title={opt.label}
                 subtitle={opt.description}
                 trailing={settings.signalSource === opt.value ? "✓" : null}
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={s.section}>
+        <div className={s.sectionTitle}>Sit-up signal source</div>
+        <div className={s.signalList}>
+          {SITUP_SIGNAL_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              className={s.signalOption}
+              onClick={() => updateSettings({ situpSignalSource: opt.value })}
+              aria-pressed={settings.situpSignalSource === opt.value}
+            >
+              <ListRow
+                title={opt.label}
+                subtitle={opt.description}
+                trailing={settings.situpSignalSource === opt.value ? "✓" : null}
               />
             </button>
           ))}
