@@ -29,13 +29,26 @@ function formatSeconds(totalSeconds) {
   return m > 0 ? `${m}:${String(rem).padStart(2, "0")}` : String(rem);
 }
 
+// TEMPORARY diagnostic instrumentation (systematic-debugging, Phase 1) —
+// navigator.vibrate() fails silently on Android: it returns false instead
+// of throwing when the call is blocked (no user activation, tab hidden,
+// site permission, etc.), so the original try/catch swallowed evidence
+// along with real errors. Remove once the root cause is confirmed.
 function vibrate(ms) {
-  if ("vibrate" in navigator) {
-    try {
-      navigator.vibrate(ms);
-    } catch {
-      // ignore — some browsers throw if called outside a user gesture
+  if (!("vibrate" in navigator)) {
+    console.warn("[vibrate] navigator.vibrate is not supported on this browser/device");
+    return;
+  }
+  try {
+    const ok = navigator.vibrate(ms);
+    if (!ok) {
+      console.warn(
+        `[vibrate] navigator.vibrate(${ms}) returned false — call was ignored/blocked ` +
+          `(hasFocus=${document.hasFocus()}, visibilityState=${document.visibilityState})`,
+      );
     }
+  } catch (err) {
+    console.warn("[vibrate] navigator.vibrate threw:", err);
   }
 }
 
