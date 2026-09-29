@@ -29,6 +29,11 @@ export const CONFIG = {
   maxJumpHeadLevelFrac: 0.15,
   minSwingTorsoAngleDeg: 20,    // smaller expected range of motion than the elbow's 40
   maxJumpTorsoAngleDeg: 35,
+
+  // Pull-up signal tuning — unverified estimates, needs real on-device
+  // tuning, same as the sit-up constants above.
+  minSwingChinOverBarFrac: 0.05,  // nose travels a large share of frame height per rep
+  maxJumpChinOverBarFrac: 0.2,
 };
 
 // Thresholds for the post-calibration phase, once a signal has been
@@ -252,6 +257,25 @@ export function torsoAngle(landmarks, minVisibility) {
   return (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI;
 }
 
+/**
+ * Pull-up signal: how far the nose sits above the hands, in image-Y. The
+ * hands stay fixed on the bar while the head travels, so this measures the
+ * literal "chin over the bar" criterion. Uses the mean of whichever wrists
+ * are visible (one may be occluded by the other arm or the bar).
+ * Returns wristY - noseY: negative while hanging (nose below the hands),
+ * rising toward zero or above at the top.
+ * Assumed polarity: larger = up. Unverified without real footage — see
+ * PULLUP_SIGNAL_DEFS below.
+ */
+export function chinOverBar(landmarks, minVisibility) {
+  const nose = landmarks[0];
+  if (!nose || (nose.visibility ?? 0) < minVisibility) return null;
+  const wrists = [landmarks[15], landmarks[16]].filter((w) => w && (w.visibility ?? 0) >= minVisibility);
+  if (wrists.length === 0) return null;
+  const wristY = wrists.reduce((sum, w) => sum + w.y, 0) / wrists.length;
+  return wristY - nose.y;
+}
+
 // Order matters for auto-race tie-breaking: when two signals tie exactly on
 // observed swing, the first one in this list wins (mirrors the original
 // hardcoded "angle wins ties" behavior).
@@ -283,6 +307,23 @@ export const SITUP_SIGNAL_NAMES = ["torsoAngle", "headLevel"];
 export const SITUP_SIGNAL_DEFS = {
   torsoAngle: { invert: false, minSwing: CONFIG.minSwingTorsoAngleDeg, maxJump: CONFIG.maxJumpTorsoAngleDeg },
   headLevel: { invert: true, minSwing: CONFIG.minSwingHeadLevelFrac, maxJump: CONFIG.maxJumpHeadLevelFrac },
+};
+
+// Pull-up signal set. The elbow angle and shoulder-to-wrist signals reuse
+// the push-up functions but flip polarity: in a pull-up, straight arms and
+// a long shoulder-to-wrist gap are the bottom (hang), not the top.
+// chinOverBar listed first: it's the literal rep criterion, so it wins
+// exact swing ties.
+export const PULLUP_SIGNAL_NAMES = ["chinOverBar", "elbowAngle", "shoulderWrist"];
+
+export const PULLUP_SIGNAL_DEFS = {
+  chinOverBar: { invert: false, minSwing: CONFIG.minSwingChinOverBarFrac, maxJump: CONFIG.maxJumpChinOverBarFrac },
+  elbowAngle: { invert: true, minSwing: CONFIG.minSwingAngleDeg, maxJump: CONFIG.maxJumpAngleDeg },
+  shoulderWrist: {
+    invert: true,
+    minSwing: CONFIG.minSwingShoulderWristFrac,
+    maxJump: CONFIG.maxJumpShoulderWristFrac,
+  },
 };
 
 /**

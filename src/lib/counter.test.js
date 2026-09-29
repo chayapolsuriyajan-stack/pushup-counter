@@ -10,6 +10,9 @@ import {
   noseVerticalPosition,
   shoulderToHipVertical,
   torsoAngle,
+  chinOverBar,
+  PULLUP_SIGNAL_NAMES,
+  PULLUP_SIGNAL_DEFS,
 } from "./counter.js";
 
 // Triangle wave helper: 0..1..0 over `period` frames.
@@ -296,5 +299,83 @@ describe("torsoAngle", () => {
 
   it("returns null when landmarks are missing", () => {
     expect(torsoAngle([], 0.6)).toBeNull();
+  });
+});
+
+describe("chinOverBar", () => {
+  it("is negative while hanging (nose below the hands)", () => {
+    const landmarks = [];
+    landmarks[0] = { x: 0.5, y: 0.5, visibility: 0.9 }; // nose
+    landmarks[15] = { x: 0.4, y: 0.2, visibility: 0.9 };
+    landmarks[16] = { x: 0.6, y: 0.2, visibility: 0.9 };
+    expect(chinOverBar(landmarks, 0.6)).toBeCloseTo(-0.3, 5);
+  });
+
+  it("is positive once the nose clears the hands", () => {
+    const landmarks = [];
+    landmarks[0] = { x: 0.5, y: 0.15, visibility: 0.9 };
+    landmarks[15] = { x: 0.4, y: 0.2, visibility: 0.9 };
+    landmarks[16] = { x: 0.6, y: 0.2, visibility: 0.9 };
+    expect(chinOverBar(landmarks, 0.6)).toBeCloseTo(0.05, 5);
+  });
+
+  it("uses only the visible wrist when the other is occluded", () => {
+    const landmarks = [];
+    landmarks[0] = { x: 0.5, y: 0.5, visibility: 0.9 };
+    landmarks[15] = { x: 0.4, y: 0.2, visibility: 0.9 };
+    landmarks[16] = { x: 0.6, y: 0.9, visibility: 0.1 }; // occluded, wild value
+    expect(chinOverBar(landmarks, 0.6)).toBeCloseTo(-0.3, 5);
+  });
+
+  it("returns null when the nose or both wrists are not visible", () => {
+    const noNose = [];
+    noNose[0] = { x: 0.5, y: 0.5, visibility: 0.2 };
+    noNose[15] = { x: 0.4, y: 0.2, visibility: 0.9 };
+    expect(chinOverBar(noNose, 0.6)).toBeNull();
+
+    const noWrists = [];
+    noWrists[0] = { x: 0.5, y: 0.5, visibility: 0.9 };
+    noWrists[15] = { x: 0.4, y: 0.2, visibility: 0.1 };
+    noWrists[16] = { x: 0.6, y: 0.2, visibility: 0.1 };
+    expect(chinOverBar(noWrists, 0.6)).toBeNull();
+    expect(chinOverBar([], 0.6)).toBeNull();
+  });
+});
+
+describe("pull-up signal set", () => {
+  it("counts reps from a chinOverBar hang-to-top cycle", () => {
+    const cal = new SignalCalibrator(CONFIG, null, PULLUP_SIGNAL_NAMES, PULLUP_SIGNAL_DEFS);
+    const counter = new RepCounter(CONFIG);
+    let t = 0;
+    let applied = false;
+    for (let frame = 0; frame < 400; frame++) {
+      t += 33;
+      // Starts hanging (-0.3), rises to the top (+0.05) and back each cycle.
+      const signals = { chinOverBar: -0.3 + triangle(frame, 60) * 0.35 };
+      cal.update(signals, t);
+      if (!cal.locked) continue;
+      if (!applied) {
+        applied = true;
+        counter.config = NORMALIZED_CONFIG;
+        const pos = cal.position(signals);
+        if (pos < NORMALIZED_CONFIG.downEnter) counter.state = "DOWN";
+        else if (pos > NORMALIZED_CONFIG.upEnter) counter.state = "UP";
+      }
+      counter.update(cal.position(signals), t);
+    }
+    expect(cal.signal).toBe("chinOverBar");
+    expect(counter.reps).toBeGreaterThanOrEqual(4);
+  });
+
+  it("maps straight arms (large elbow angle) to the bottom of the range", () => {
+    const cal = new SignalCalibrator(CONFIG, "elbowAngle", PULLUP_SIGNAL_NAMES, PULLUP_SIGNAL_DEFS);
+    let t = 0;
+    for (let frame = 0; frame < 200; frame++) {
+      t += 33;
+      cal.update({ elbowAngle: 60 + triangle(frame, 60) * 110 }, t);
+    }
+    expect(cal.locked).toBe(true);
+    expect(cal.position({ elbowAngle: 170 })).toBeLessThan(0.1); // hanging
+    expect(cal.position({ elbowAngle: 60 })).toBeGreaterThan(0.9); // top
   });
 });

@@ -8,6 +8,8 @@ const SIGNAL_LABELS = {
   shoulderHip: "shoulder-to-hip",
   torsoAngle: "torso angle",
   headLevel: "head position",
+  chinOverBar: "chin over bar",
+  elbowAngle: "elbow",
 };
 
 export default function CalibrationBar({ trackRef, dotRef, zoneStyle, calibrationSignal }) {

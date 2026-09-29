@@ -23,6 +23,20 @@ const SITUP_SIGNAL_OPTIONS = [
   { value: "headLevel", label: "Head position", description: "Vertical position of your head in frame" },
 ];
 
+const PULLUP_SIGNAL_OPTIONS = [
+  { value: "auto", label: "Auto", description: "Watches every signal, picks whichever tracks best" },
+  { value: "chinOverBar", label: "Chin over bar", description: "Height of your nose relative to your hands" },
+  { value: "elbowAngle", label: "Elbow angle", description: "Bend at the elbow, straight arms at the bottom" },
+  { value: "shoulderWrist", label: "Shoulder-to-wrist", description: "Vertical gap between shoulder and hands" },
+];
+
+// One picker section per exercise, each writing its own independent setting.
+const SIGNAL_PICKERS = [
+  { title: "Push-up signal source", settingKey: "signalSource", options: SIGNAL_OPTIONS },
+  { title: "Sit-up signal source", settingKey: "situpSignalSource", options: SITUP_SIGNAL_OPTIONS },
+  { title: "Pull-up signal source", settingKey: "pullupSignalSource", options: PULLUP_SIGNAL_OPTIONS },
+];
+
 export default function SettingsPage() {
   const { store, updateSettings, clearAll } = useStore();
   const { settings } = store;
@@ -74,45 +88,27 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className={s.section}>
-        <div className={s.sectionTitle}>Push-up signal source</div>
-        <div className={s.signalList}>
-          {SIGNAL_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              className={s.signalOption}
-              onClick={() => updateSettings({ signalSource: opt.value })}
-              aria-pressed={settings.signalSource === opt.value}
-            >
-              <ListRow
-                title={opt.label}
-                subtitle={opt.description}
-                trailing={settings.signalSource === opt.value ? "✓" : null}
-              />
-            </button>
-          ))}
+      {SIGNAL_PICKERS.map(({ title, settingKey, options }) => (
+        <div key={settingKey} className={s.section}>
+          <div className={s.sectionTitle}>{title}</div>
+          <div className={s.signalList}>
+            {options.map((opt) => (
+              <button
+                key={opt.value}
+                className={s.signalOption}
+                onClick={() => updateSettings({ [settingKey]: opt.value })}
+                aria-pressed={settings[settingKey] === opt.value}
+              >
+                <ListRow
+                  title={opt.label}
+                  subtitle={opt.description}
+                  trailing={settings[settingKey] === opt.value ? "✓" : null}
+                />
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-
-      <div className={s.section}>
-        <div className={s.sectionTitle}>Sit-up signal source</div>
-        <div className={s.signalList}>
-          {SITUP_SIGNAL_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              className={s.signalOption}
-              onClick={() => updateSettings({ situpSignalSource: opt.value })}
-              aria-pressed={settings.situpSignalSource === opt.value}
-            >
-              <ListRow
-                title={opt.label}
-                subtitle={opt.description}
-                trailing={settings.situpSignalSource === opt.value ? "✓" : null}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
+      ))}
 
       <div className={s.section}>
         <div className={s.sectionTitle}>Data</div>

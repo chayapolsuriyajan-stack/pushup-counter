@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS = {
   vibration: true,
   signalSource: "auto",
   situpSignalSource: "auto",
+  pullupSignalSource: "auto",
 };
 
 function emptyStore() {

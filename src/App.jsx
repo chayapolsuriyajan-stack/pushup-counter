@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage.jsx";
 import WorkoutPage from "./pages/WorkoutPage.jsx";
 import PushupSessionPage from "./pages/PushupSessionPage.jsx";
 import SitupSessionPage from "./pages/SitupSessionPage.jsx";
+import PullupSessionPage from "./pages/PullupSessionPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 
@@ -18,6 +19,7 @@ export default function App() {
               unmounts the page, which is what drives camera teardown. */}
           <Route path="/workout/pushup" element={<PushupSessionPage />} />
           <Route path="/workout/situp" element={<SitupSessionPage />} />
+          <Route path="/workout/pullup" element={<PullupSessionPage />} />
 
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />

@@ -16,6 +16,13 @@ export const EXERCISES = [
     route: "/workout/situp",
     available: true,
   },
+  {
+    id: "pullup",
+    name: "Pull-ups",
+    description: "Camera-tracked reps, phone facing the bar",
+    route: "/workout/pullup",
+    available: true,
+  },
 ];
 
 export function getExercise(id) {
