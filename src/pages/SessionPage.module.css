@@ -1,0 +1,54 @@
+/* Shared by the push-up, sit-up and pull-up session pages. */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: var(--bg);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.flameOverlay {
+  position: absolute;
+  top: var(--space-3);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-flame);
+  pointer-events: none;
+}
+
+/* Always above every overlay (banner, calibration bar, countdown picker,
+   set summary): exiting must stay reachable whichever one is showing. */
+.exitBtn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--space-3));
+  right: var(--space-3);
+  z-index: var(--z-exit);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid rgb(243 239 235 / 0.14);
+  border-radius: var(--radius-round);
+  background: rgb(14 13 12 / 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--text);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.exitBtn:active {
+  transform: scale(0.92);
+}

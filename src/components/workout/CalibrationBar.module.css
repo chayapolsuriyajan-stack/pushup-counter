@@ -1,10 +1,10 @@
 .bar {
   position: absolute;
-  left: var(--space-1);
-  top: calc(env(safe-area-inset-top) + var(--space-1));
-  bottom: calc(env(safe-area-inset-bottom) + 84px); /* clear the HUD */
-  width: 28px;
-  z-index: 4;
+  left: var(--space-3);
+  top: var(--space-3);
+  bottom: var(--space-3);
+  width: 1.75rem;
+  z-index: var(--z-calibration);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -18,50 +18,50 @@
 .track {
   position: relative;
   flex: 1;
-  width: 14px;
-  border-radius: 7px;
-  background: var(--surface-2); /* neutral base = the visible hysteresis gap */
+  width: 0.625rem;
+  border-radius: var(--radius-round);
+  background: rgb(243 239 235 / 0.16); /* neutral base = the visible hysteresis gap */
 }
 
 .zone {
   position: absolute;
   left: 0;
   right: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-round);
 }
 
 .zoneUp {
   top: 0;
   height: var(--up-zone-frac, 15%);
-  background: color-mix(in srgb, var(--surface-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .zoneDown {
   bottom: 0;
   height: var(--down-zone-frac, 50%);
-  background: color-mix(in srgb, var(--surface-accent) 18%, transparent);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .dot {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 20px;
-  height: 20px;
-  margin-left: -10px;
-  margin-bottom: -10px;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -0.625rem;
+  margin-bottom: -0.625rem;
   border-radius: 50%;
-  background: var(--surface-accent);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--surface-accent) 80%, transparent);
+  background: var(--text);
+  border: 3px solid var(--accent);
   will-change: transform;
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--surface-accent);
-  background: rgba(0, 0, 0, 0.55);
-  padding: 3px 6px;
-  border-radius: 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text);
+  background: rgb(14 13 12 / 0.7);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
   white-space: nowrap;
 }

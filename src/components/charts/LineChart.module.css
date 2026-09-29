@@ -6,31 +6,34 @@
   display: block;
   width: 100%;
   height: auto;
+  overflow: visible;
 }
 
 .line {
   fill: none;
-  stroke: var(--surface-accent);
+  stroke: var(--accent);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .area {
-  fill: color-mix(in srgb, var(--surface-accent) 18%, transparent);
+  fill: var(--accent-soft);
   stroke: none;
 }
 
 .baseline {
-  stroke: var(--color-border);
+  stroke: var(--line);
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 
 .labels {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
 }

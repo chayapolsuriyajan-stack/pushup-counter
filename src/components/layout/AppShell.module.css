@@ -1,9 +1,8 @@
 .content {
-  /* --section-padding is the horizontal gutter; it already scales from
-     32px to 80px at 1024px (see tokens.css) so no separate breakpoint is
-     needed here. */
-  padding: var(--space-3) var(--section-padding);
-  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-3));
-  max-width: 960px;
+  /* Phone-first: one column capped at a comfortable reading width, so a
+     desktop window shows the phone layout centred instead of stretched. */
+  max-width: 32rem;
   margin: 0 auto;
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--gutter)
+    calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-5));
 }

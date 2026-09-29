@@ -11,14 +11,14 @@
  * other's `transform`/`filter` value on every rep.
  */
 .flame {
-  width: 96px;
-  height: 96px;
+  width: 6rem;
+  height: 6rem;
   display: flex;
   align-items: center;
   justify-content: center;
   transform: scale(calc(0.65 + 0.35 * var(--flame-t)));
   filter: drop-shadow(
-    0 0 calc(3px + 11px * var(--flame-t)) rgba(255, 138, 61, calc(0.25 + 0.55 * var(--flame-t)))
+    0 0 calc(0.2rem + 0.7rem * var(--flame-t)) rgb(230 116 70 / calc(0.25 + 0.55 * var(--flame-t)))
   );
   transition:
     transform var(--dur-base) var(--ease),

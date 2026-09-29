@@ -1,25 +1,33 @@
 .wrap {
   position: absolute;
   inset: 0;
-  z-index: 9;
+  z-index: var(--z-overlay);
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  background: rgba(10, 10, 12, 0.85);
-}
-
-.title {
-  font-family: var(--font-mono);
-  font-size: var(--text-label-md);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  gap: var(--space-4);
+  padding: var(--space-5) var(--gutter);
+  background: rgb(14 13 12 / 0.86);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .group {
   width: 100%;
-  max-width: 320px;
+  max-width: 22rem;
+  margin: 0 auto;
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Start sits in the same column as the controls above it. */
+.wrap > button {
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
 }

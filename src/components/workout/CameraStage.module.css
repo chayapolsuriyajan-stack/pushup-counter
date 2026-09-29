@@ -2,7 +2,7 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  background: #000;
+  background: #080706; /* letterbox behind the video, a step darker than --bg */
 }
 
 .video,

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { X } from "@phosphor-icons/react";
 import { usePoseSession } from "../hooks/usePoseSession.js";
 import { useStore } from "../store/useStore.js";
 import { bestSet } from "../lib/store.js";
@@ -10,7 +11,7 @@ import SessionHud from "../components/workout/SessionHud.jsx";
 import SetSummary from "../components/workout/SetSummary.jsx";
 import FlameIcon from "../components/workout/FlameIcon.jsx";
 import hudStyles from "../components/workout/SessionHud.module.css";
-import s from "./PushupSessionPage.module.css";
+import s from "./SessionPage.module.css";
 
 export default function PushupSessionPage() {
   const navigate = useNavigate();
@@ -53,19 +54,23 @@ export default function PushupSessionPage() {
   return (
     <div className={s.screen}>
       <button className={s.exitBtn} onClick={() => navigate("/workout")} aria-label="Exit">
-        ×
+        <X weight="bold" />
       </button>
 
-      <CameraStage videoRef={session.videoRef} canvasRef={session.canvasRef} />
-      <div className={s.flameOverlay}>
-        <FlameIcon ref={session.flameRef} />
+      {/* The stage bounds the camera-area overlays, so the calibration bar
+          ends where the camera does instead of guessing the HUD's height. */}
+      <div className={s.stage}>
+        <CameraStage videoRef={session.videoRef} canvasRef={session.canvasRef} />
+        <div className={s.flameOverlay}>
+          <FlameIcon ref={session.flameRef} />
+        </div>
+        <CalibrationBar
+          trackRef={session.trackRef}
+          dotRef={session.dotRef}
+          zoneStyle={session.zoneStyle}
+          calibrationSignal={session.calibrationSignal}
+        />
       </div>
-      <CalibrationBar
-        trackRef={session.trackRef}
-        dotRef={session.dotRef}
-        zoneStyle={session.zoneStyle}
-        calibrationSignal={session.calibrationSignal}
-      />
 
       {session.errorMessage && <div className={hudStyles.banner}>{session.errorMessage}</div>}
 

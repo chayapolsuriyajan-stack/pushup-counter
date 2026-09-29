@@ -1,8 +1,13 @@
+import { parseDayKey } from "../../lib/dates.js";
 import s from "./LineChart.module.css";
 
 const WIDTH = 300;
 const HEIGHT = 80;
 const PAD = 4;
+
+function shortDate(key) {
+  return key ? parseDayKey(key).toLocaleDateString([], { month: "short", day: "numeric" }) : "";
+}
 
 export default function LineChart({ series }) {
   const max = Math.max(1, ...series.map((d) => d.reps));
@@ -25,8 +30,8 @@ export default function LineChart({ series }) {
         {points.length > 1 && <path className={s.line} d={linePath} />}
       </svg>
       <div className={s.labels}>
-        <span>{series[0]?.date}</span>
-        <span>{series[series.length - 1]?.date}</span>
+        <span>{shortDate(series[0]?.date)}</span>
+        <span>{shortDate(series[series.length - 1]?.date)}</span>
       </div>
     </div>
   );

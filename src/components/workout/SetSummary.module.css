@@ -1,43 +1,65 @@
 .wrap {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: var(--z-summary);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  background: rgba(10, 10, 12, 0.92);
-  padding: var(--space-3);
+  gap: var(--space-1);
+  padding: var(--space-5) var(--gutter);
+  background: rgb(14 13 12 / 0.94);
   text-align: center;
 }
 
-.reps {
-  font-family: var(--font-display);
-  font-size: 88px;
-  font-weight: 800;
-  line-height: 1;
+.label {
+  font-size: var(--text-md);
+  color: var(--text-muted);
 }
 
-.label {
-  font-family: var(--font-mono);
-  font-size: var(--text-label-md);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+.reps {
+  font-size: var(--text-hero-num);
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .best {
-  color: var(--surface-accent);
-  font-weight: 600;
+  margin-top: var(--space-2);
+  padding: 0.375rem var(--space-3);
+  border-radius: var(--radius-round);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reps,
+  .best {
+    animation: rise var(--dur-base) var(--ease) both;
+  }
+
+  .best {
+    animation-delay: 80ms;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }
 
 .actions {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: 100%;
-  max-width: 320px;
-  margin-top: var(--space-2);
+  max-width: 22rem;
+  margin-top: var(--space-5);
 }
 
 .actions > * {

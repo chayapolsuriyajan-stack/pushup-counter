@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check } from "@phosphor-icons/react";
 import { useStore } from "../store/useStore.js";
 import Toggle from "../components/ui/Toggle.jsx";
 import SegmentedControl from "../components/ui/SegmentedControl.jsx";
@@ -102,7 +103,7 @@ export default function SettingsPage() {
                 <ListRow
                   title={opt.label}
                   subtitle={opt.description}
-                  trailing={settings[settingKey] === opt.value ? "✓" : null}
+                  trailing={settings[settingKey] === opt.value ? <Check className={s.check} weight="bold" /> : null}
                 />
               </button>
             ))}

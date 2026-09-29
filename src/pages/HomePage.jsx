@@ -17,35 +17,33 @@ export default function HomePage() {
   const hasAnyHistory = store.sets.length > 0 || store.legacyDays.length > 0;
 
   return (
-    <div>
-      <h1 className={s.title}>Push-up Counter</h1>
+    <div className={s.page}>
+      <h1>Push-up Counter</h1>
+
+      <div className={s.stats}>
+        <MetricTile value={today} label="Reps today" />
+        <MetricTile value={streak} label="Day streak" />
+      </div>
 
       <Button variant="primary" full large onClick={() => navigate("/workout")}>
         Start workout
       </Button>
 
-      <div className={s.grid} style={{ marginTop: "var(--space-3)" }}>
-        <div className={s.statsRow}>
-          <MetricTile value={today} label="Today" />
-          <MetricTile value={streak} label="Day streak" />
-        </div>
-
-        <Card>
-          <div className={s.cardTitle}>Activity</div>
-          {hasAnyHistory ? (
-            <Heatmap repsByDay={heatmapData(store)} />
-          ) : (
-            <EmptyState title="No workouts yet">Your activity will show up here once you log a set.</EmptyState>
-          )}
-        </Card>
-
-        {hasAnyHistory && (
-          <Card>
-            <div className={s.cardTitle}>Last 30 days</div>
-            <LineChart series={dailySeries(store, 30)} />
-          </Card>
+      <Card>
+        <h2 className={s.cardTitle}>Activity</h2>
+        {hasAnyHistory ? (
+          <Heatmap repsByDay={heatmapData(store)} />
+        ) : (
+          <EmptyState title="No workouts yet">Your activity shows up here once you log a set.</EmptyState>
         )}
-      </div>
+      </Card>
+
+      {hasAnyHistory && (
+        <Card>
+          <h2 className={s.cardTitle}>Last 30 days</h2>
+          <LineChart series={dailySeries(store, 30)} />
+        </Card>
+      )}
     </div>
   );
 }

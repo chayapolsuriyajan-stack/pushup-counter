@@ -1,15 +1,12 @@
 import { NavLink } from "react-router-dom";
-import HomeIcon from "../icons/HomeIcon.jsx";
-import WorkoutIcon from "../icons/WorkoutIcon.jsx";
-import HistoryIcon from "../icons/HistoryIcon.jsx";
-import SettingsIcon from "../icons/SettingsIcon.jsx";
+import { House, Barbell, ClockCounterClockwise, GearSix } from "@phosphor-icons/react";
 import s from "./BottomNav.module.css";
 
 const TABS = [
-  { to: "/", label: "Home", Icon: HomeIcon, end: true },
-  { to: "/workout", label: "Workout", Icon: WorkoutIcon },
-  { to: "/history", label: "History", Icon: HistoryIcon },
-  { to: "/settings", label: "Settings", Icon: SettingsIcon },
+  { to: "/", label: "Home", Icon: House, end: true },
+  { to: "/workout", label: "Workout", Icon: Barbell },
+  { to: "/history", label: "History", Icon: ClockCounterClockwise },
+  { to: "/settings", label: "Settings", Icon: GearSix },
 ];
 
 export default function BottomNav() {
@@ -24,8 +21,8 @@ export default function BottomNav() {
         >
           {({ isActive }) => (
             <>
-              <span className={isActive ? `${s.iconWrap} ${s.iconWrapActive}` : s.iconWrap}>
-                <Icon />
+              <span className={s.iconWrap}>
+                <Icon weight={isActive ? "fill" : "regular"} />
               </span>
               <span>{label}</span>
             </>

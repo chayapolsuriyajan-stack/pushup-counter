@@ -31,11 +31,10 @@ export default function Heatmap({ repsByDay, weeks = 12 }) {
             const fill =
               level === 0
                 ? "var(--surface-2)"
-                : `color-mix(in srgb, var(--surface-accent) ${LEVEL_OPACITY[level] * 100}%, var(--surface-2))`;
+                : `color-mix(in srgb, var(--accent) ${LEVEL_OPACITY[level] * 100}%, var(--surface-2))`;
             return (
               <rect
                 key={day.date}
-                className={s.cell}
                 x={colIdx * STEP}
                 y={rowIdx * STEP}
                 width={CELL}
@@ -61,7 +60,7 @@ export default function Heatmap({ repsByDay, weeks = 12 }) {
               background:
                 level === 0
                   ? "var(--surface-2)"
-                  : `color-mix(in srgb, var(--surface-accent) ${LEVEL_OPACITY[level] * 100}%, var(--surface-2))`,
+                  : `color-mix(in srgb, var(--accent) ${LEVEL_OPACITY[level] * 100}%, var(--surface-2))`,
             }}
           />
         ))}

@@ -1,24 +1,18 @@
 .tile {
-  background: var(--surface-2);
-  border-radius: var(--radius-card);
-  padding: var(--space-3) var(--space-1);
-  text-align: center;
+  padding: var(--space-3) 0;
 }
 
 .value {
-  font-family: var(--font-display);
-  font-size: var(--text-metric-lg);
-  font-weight: var(--fw-display);
+  font-size: var(--text-stat);
+  font-weight: 800;
+  font-stretch: var(--stretch-display);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
 .label {
   margin-top: var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--text-label-md);
-  font-weight: var(--fw-label);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }

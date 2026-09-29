@@ -3,13 +3,18 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-1);
-  border: none;
+  min-height: 3.25rem;
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
-  padding: 40px var(--space-3);
-  font-size: 38px;
+  font-size: var(--text-md);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  transition: transform var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+  transition:
+    transform var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease);
 }
 
 .btn:active {
@@ -17,24 +22,28 @@
 }
 
 .primary {
-  background: var(--surface-accent);
+  background: var(--accent);
   color: var(--on-accent);
 }
 
-.accent {
-  background: var(--color-accent);
-  color: var(--color-text-primary);
+.primary:active {
+  background: color-mix(in srgb, var(--accent) 86%, var(--bg));
 }
 
 .ghost {
   background: var(--surface-2);
-  color: var(--color-text-primary);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.ghost:active {
+  background: var(--surface-3);
 }
 
 .danger {
   background: transparent;
-  color: #e5484d;
-  border: 1px solid #e5484d;
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
 }
 
 .full {
@@ -42,6 +51,8 @@
 }
 
 .large {
-  padding: 48px var(--space-4);
-  font-size: 44px;
+  min-height: 4rem;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-stretch: var(--stretch-display);
 }

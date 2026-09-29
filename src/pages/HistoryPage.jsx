@@ -3,10 +3,17 @@ import { groupByDay, bestSet } from "../lib/store.js";
 import { EXERCISES, getExercise } from "../lib/exercises.js";
 import ListRow from "../components/ui/ListRow.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
+import { dayKey, addDays, parseDayKey } from "../lib/dates.js";
 import s from "./HistoryPage.module.css";
 
 function formatTime(ms) {
   return new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function formatDay(key) {
+  if (key === dayKey()) return "Today";
+  if (key === dayKey(addDays(new Date(), -1))) return "Yesterday";
+  return parseDayKey(key).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
 }
 
 export default function HistoryPage() {
@@ -36,33 +43,35 @@ export default function HistoryPage() {
     <div>
       <h1 className={s.title}>History</h1>
       {bests.length > 0 && (
-        <div className={s.day}>
+        <section className={s.section}>
+          <h2 className={s.sectionTitle}>Best sets</h2>
           {bests.map(({ ex, best }) => (
-            <ListRow key={ex.id} title={ex.name} subtitle="Best set" trailing={`${best.reps} reps`} />
+            <ListRow key={ex.id} title={ex.name} trailing={`${best.reps} reps`} />
           ))}
-        </div>
+        </section>
       )}
       {allDates.map((date) => {
         const sets = setsByDate.get(date) ?? [];
         const legacyReps = legacyByDate.get(date);
         return (
-          <div key={date} className={s.day}>
-            <div className={s.dayHeader}>{date}</div>
+          <section key={date} className={s.section}>
+            <h2 className={s.sectionTitle}>{formatDay(date)}</h2>
             {legacyReps != null && (
               <ListRow title="Day total" badge="Pre-v2 · day total" trailing={`${legacyReps} reps`} />
             )}
             {sets.map((set) => (
               <ListRow
                 key={set.id}
-                title={`${set.reps} reps`}
-                badge={getExercise(set.exercise)?.name ?? set.exercise}
+                title={getExercise(set.exercise)?.name ?? set.exercise}
                 subtitle={
-                  set.mode === "timed" ? `${formatTime(set.startedAt)} · ${set.targetMs / 1000}s countdown` : formatTime(set.startedAt)
+                  set.mode === "timed"
+                    ? `${formatTime(set.startedAt)}, ${set.targetMs / 1000}s countdown`
+                    : `${formatTime(set.startedAt)}, ${(set.durationMs / 1000).toFixed(0)}s`
                 }
-                trailing={`${(set.durationMs / 1000).toFixed(0)}s`}
+                trailing={`${set.reps} reps`}
               />
             ))}
-          </div>
+          </section>
         );
       })}
     </div>
